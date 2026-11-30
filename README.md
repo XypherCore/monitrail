@@ -1,17 +1,50 @@
 # Monitrail
 
-A lightweight uptime and performance monitoring platform for websites and web services. Monitor availability, track response times, detect incidents, and receive alerts when services go down or recover.
+<!-- project-credit: generated from shared/identity.ts -->
+<img src="docs/assets/project-avatar.png" width="32" height="32" align="middle" alt=""> &nbsp; A XypherCore Project
+<!-- /project-credit -->
 
-This project is licensed under [MIT](LICENSE). Hosted signups remain
-invite-only through dogfood. Production acceptance and the ongoing proof
-milestone are tracked in the [Phase 11 verification log](docs/phase-11-verification.md).
+Monitrail checks your website on a schedule and records its HTTP status and
+response time. Two consecutive failures open an incident. Two consecutive
+successes confirm recovery. Send alerts to Telegram, Slack, Discord or a
+webhook, and share a public status page with the people who rely on your site.
 
-Read [AGENTS.md](AGENTS.md), then docs 01–07 in order before contributing.
-The [implementation plan](docs/06-implementation-plan.md) tracks current
-work. Phases 0–3 established the initial workspaces, database, OAuth,
-owner-scoped access and SSRF guard. Phase 3b aligns those foundations with
-the revised specifications. The [delta report](docs/phase-3b-delta-report.md)
-records the approved scope.
+- **Use the hosted service.** With a private, single-use invite from the
+  maintainer, sign in with GitHub or Google and add your first URL. Returning
+  users sign in with their original provider. New accounts require an invite
+  during the live trial to limit abuse and keep capacity available for
+  scheduled checks. [Open Monitrail](https://monitrail.duckdns.org/login)
+- **Run your own instance.** Anyone can use and modify the source under the
+  MIT license. You control your deployment and issue your own invites. Start
+  with [database setup](#database-development), [authentication](#authentication-development)
+  and the [self-hosting notes](#self-hosting).
+- **Explore or contribute.** Browse [GitHub Releases](https://github.com/XypherCore/monitrail/releases)
+  for source archives and release notes. Use the [contributing guide](CONTRIBUTING.md)
+  to propose a change and the [security policy](SECURITY.md) to report a
+  vulnerability privately. The [live trial log](docs/phase-11-verification.md)
+  tracks production verification.
+
+The repository contains the web application and its checker. Download a
+release's source archive or clone the repository to get both workspaces.
+Redistributions must retain the copyright and permission notice. [MIT license](LICENSE)
+
+## Self-hosting
+
+The [deployment runbook](docs/phase-11-runbook.md) documents the upstream
+instance. Before using its deployment commands in your fork:
+
+1. Link the repository root to a Vercel project named `monitrail` in your own
+   account. Use a fresh Supabase project, your own OAuth apps and callbacks,
+   and a public abuse-contact alias you control.
+2. Set `vars.APP_URL` in [checker/wrangler.jsonc](checker/wrangler.jsonc)
+   to your web app's HTTPS origin. Use the same origin for the web app and
+   deployment commands. Create the configured queue and deploy the Worker
+   in your own Cloudflare account.
+3. If you enable GitHub health checks, set the `APP_URL` Actions variable
+   on your fork. Encrypted evidence collection is optional. Before using
+   `--enable-proof-capture --upload`, set `identity.sourceRepository` in
+   [shared/identity.ts](shared/identity.ts) to your fork's URL. The uploader
+   uses that setting to decide which repository receives the proof keys.
 
 ## Local setup
 
@@ -26,11 +59,13 @@ The root lockfile serves both packages; do not create package-level lockfiles.
 `web/` is the Next.js App Router app, `checker/` is the Cloudflare Worker,
 and `shared/` contains security code used by both workspaces.
 
-Run from the root:
+To try the test suite before setting up external accounts, run `npm test` from
+the root. Once the database and authentication settings below are ready, start
+the web app with `npm run dev --workspace web` and the checker with
+`npm run dev --workspace checker` in a separate terminal. Use these commands
+to build and check the workspaces:
 
 ```sh
-npm run dev --workspace web
-npm run dev --workspace checker
 npm run build
 npm run lint
 npm run typecheck
@@ -53,14 +88,13 @@ cascade deletion, incident uniqueness and seed safety. These tests need no
 credentials and never connect to `DATABASE_URL`. Checker tests cover SSRF
 static policy, redirects and request limits. The separate workerd test uses an
 offline fixture Worker to exercise native fetch and byte streams.
-Playwright supplies browser smoke tooling for later application flows.
+Playwright exercises browser journeys in the [production verification](#security-and-production-verification) suite.
 
 ## Environment and scope
 
-Each package has a names-only `.env.example`. It is an inventory, not a
-ready-to-use dotenv file: when a later phase needs credentials, create an
-ignored `web/.env.local` or `checker/.dev.vars` and provide only the needed
-`NAME=value` entries. Phase 0 builds and runs without credentials. Never
+Each package has a names-only `.env.example`. Use these inventories to create
+an ignored `web/.env.local` or `checker/.dev.vars` with the needed
+`NAME=value` entries. Never
 commit or print secret values.
 
 The web app includes a landing page, OAuth login, and a protected workspace
@@ -74,14 +108,12 @@ for staging evidence and the deployment gates.
 Database lifecycle commands are administrative scripts. The server-only auth
 persistence boundary and application DAL are separate. The SSRF guard is
 used for monitor URL validation. See the [Phase 4 verification log](docs/phase-4-verification.md).
-Phase 11 covers production deployment and public source release.
 
 Tool telemetry is disabled in Next.js dev/build/start and Wrangler scripts.
 The local Git identity is the project alias `Monitrail <dev@monitrail.invalid>`.
 The address uses the reserved `.invalid` domain.
 
-See `docs/phase-0-verification.md` for dependency decisions, provider checks,
-verification results and unresolved decisions for subsequent phases.
+See the [setup verification log](docs/phase-0-verification.md) for the original dependency decisions and provider checks.
 
 ## Alert configuration
 

@@ -36,6 +36,8 @@ jobs:
         run: node scripts/ci-env.mjs
       - name: Check lint
         run: npm run lint
+      - name: Check README project credit
+        run: node scripts/sync-project-credit.mjs --check
       - name: Build both runtimes
         run: npm run build
       - name: Check types
