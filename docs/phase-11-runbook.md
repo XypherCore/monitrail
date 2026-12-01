@@ -332,14 +332,54 @@ consumed due time's interval grid, skips missed times and preserves the
 cadence before starting the proof. Do not relax the fixed-slot measurement
 to hide failures.
 
-## Completion evidence
+## Inner-circle setup trials
 
-Record three anonymous human trials as A, B and C, with start and first
-healthy-result timestamps and elapsed seconds. Start when the login page
-is visible and the person already has their invite. Include sign-in,
-monitor creation and waiting for the first healthy result to appear. Each
-must be under two minutes. Automated browser fixtures do not substitute
-for these trials.
+Recruit three different people who will each create their first Monitrail
+account. Label them A, B and C. Ask each to have a healthy public website
+they control ready, and have at least one person use a phone. Each tester
+creates their own monitor. Leave the two monitors in the 14-day proof
+untouched.
+
+For each tester, generate one production invitation using
+`npm run auth:invite-production --workspace web` from the repository root.
+Open `web/.env.invite.production.local` locally. In a one-to-one message,
+send the tester only the value after `INVITE_CODE=` and the
+[login link](https://monitrail.duckdns.org/login). Once they have created
+their account, remove the consumed invite file before issuing the next
+code. Returning users sign in with their original provider.
+
+1. Give the tester one task: “Add a website you control and tell me when
+   Monitrail has checked it successfully.” Start the timer when the login
+   page is visible and the tester already has their code. Let them work
+   without coaching; include sign-in and waiting in the time.
+2. Stop when the first healthy **Up** result is visible. Record the elapsed
+   seconds even if it took two minutes or more. If the tester stops before
+   seeing **Up**, leave the **First Up** field blank and record the elapsed
+   time until they stopped and where they got stuck. Each of the three
+   first attempts must reach **Up** in under 120 seconds to meet the target.
+3. After timing, ask them to find the last successful check and explain
+   how a monitor can show **Up** alongside **Not enough data**. Listen for
+   whether they distinguish the latest result from historical availability.
+   Then ask them to send a test alert to a channel they control and confirm
+   whether the message arrived. Record any difficulty using the phone layout.
+
+Copy this blank sheet into private operator notes. Use UTC timestamps
+including seconds. Record brief, anonymous observations; leave out names,
+addresses, site URLs, invite codes, channel details and screenshots.
+
+| Tester | Device | Start (UTC) | First Up (UTC) | Elapsed seconds | Outcome / hesitation |
+| --- | --- | --- | --- | --- | --- |
+| A | | | | | |
+| B | | | | | |
+| C | | | | | |
+
+| Tester | Found last success? | Explanation of Up and availability | Test alert received? | Layout or other difficulty |
+| --- | --- | --- | --- | --- |
+| A | | | | |
+| B | | | | |
+| C | | | | |
+
+## Completion evidence
 
 After 14 real clean days and all incident reviews, write the short case
 study using measured results, the deployed revision and the exact proof
