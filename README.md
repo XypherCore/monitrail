@@ -22,7 +22,8 @@ webhook, and share a public status page with the people who rely on your site.
   for source archives and release notes. Use the [contributing guide](CONTRIBUTING.md)
   to propose a change and the [security policy](SECURITY.md) to report a
   vulnerability privately. The [live trial log](docs/phase-11-verification.md)
-  tracks production verification.
+  tracks production verification. See the [release roadmap](docs/release-roadmap.md)
+  for the steps from public beta to stable.
 
 The repository contains the web application and its checker. Download a
 release's source archive or clone the repository to get both workspaces.

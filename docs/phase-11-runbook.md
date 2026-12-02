@@ -161,13 +161,14 @@ Create a single-use production invitation separately:
 npm run auth:invite-production --workspace web
 ```
 
-The command reads the canonical ignored production file and refuses
-conflicting ambient database or CA settings. It uses the restricted
-runtime role, stores only the invitation hash and saves the code in
-ignored `web/.env.invite.production.local` with owner-only permissions.
-Open that file locally and keep the file private. Share a code only with
-its intended invitee through a private channel; never publish it. After
-consuming the code, remove the file before generating another invitation.
+The command reads the canonical ignored production file with owner-only
+permissions and refuses conflicting ambient database or CA settings. It
+uses the restricted runtime role, stores only the invitation hash and saves the code in an
+ignored file with owner-only permissions. Open the filename printed by
+the command. If `web/.env.invite.production.local` already exists, the
+command creates another private file with a unique suffix. Share only the
+new code with its intended recipient in a private message. Remove consumed
+files when they are no longer needed.
 The development invitation command remains separate.
 
 Set the GitHub repository variable APP_URL and run the health workflow
@@ -204,10 +205,16 @@ client site. No checks against that site form part of this proof.
 
 ### Automatic encrypted capture
 
-The owner approved automatic collection. The proof workflow runs at
-02:43 and 14:43 UTC when the repository variable DOGFOOD_ENABLED is
-`true` and APP_URL is configured. A manual dispatch requires complete
-configuration and fails if it is missing. GitHub schedules can be delayed.
+The owner approved automatic collection. The workflow schedules capture at 02:43, 08:43, 14:43 and 20:43 UTC when the repository
+variable DOGFOOD_ENABLED is `true` and APP_URL is configured. This schedule
+takes effect when the workflow reaches the default branch. A manual dispatch
+requires complete configuration and fails if it is missing. GitHub can delay
+or drop scheduled runs. If the next scheduled run has not succeeded, dispatch
+**Encrypted dogfood evidence** early enough to complete within 24 hours of
+the last successful capture. If the dispatch is delayed, use the private
+manual fallback before receipts expire. A later success cannot fill a hole
+beyond the 24-hour export window. Compare saved snapshot windows to determine
+whether evidence covers the full proof.
 
 Prepare the dedicated keys with the configuration command's
 `--enable-proof-capture` option. Make the verified GitHub CLI available on
@@ -342,11 +349,10 @@ untouched.
 
 For each tester, generate one production invitation using
 `npm run auth:invite-production --workspace web` from the repository root.
-Open `web/.env.invite.production.local` locally. In a one-to-one message,
-send the tester only the value after `INVITE_CODE=` and the
-[login link](https://monitrail.duckdns.org/login). Once they have created
-their account, remove the consumed invite file before issuing the next
-code. Returning users sign in with their original provider.
+Open the newly saved filename printed by the command. In a one-to-one
+message, send the tester only the value after `INVITE_CODE=` and the
+[login link](https://monitrail.duckdns.org/login). Returning users sign in
+with their original provider.
 
 1. Give the tester one task: “Add a website you control and tell me when
    Monitrail has checked it successfully.” Start the timer when the login

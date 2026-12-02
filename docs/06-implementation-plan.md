@@ -123,6 +123,8 @@ Status legend: [ ] open, [~] in progress, [x] done
   portfolio.
   See the [Phase 11 verification log](phase-11-verification.md) and
   [deployment and proof runbook](phase-11-runbook.md).
+  The [release roadmap](release-roadmap.md) defines the stops between the
+  public beta, release candidate and stable source release.
 
 ## Definition of done for the project
 Every core feature in doc 01 works end to end, the security suites pass in

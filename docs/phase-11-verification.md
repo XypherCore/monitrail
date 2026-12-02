@@ -423,6 +423,26 @@ healthy result.
   remain open; no trial duration or success has been invented. Proof
   collection continues independently while participants are arranged.
 
+## Public beta operations on 2026-12-03
+
+- The public health and login endpoints returned HTTP 200 on the
+  [released beta](https://github.com/XypherCore/monitrail/releases/tag/v0.1.0-beta.1).
+- Repeat production invite issuance now saves a unique owner-only file if
+  the original filename is occupied. The command prints the new filename.
+  Synthetic tests cover repeat issuance and cleanup on failure. The next
+  live invite still needs to be issued and used for a timed trial.
+- The monitors were already checking on November 27. The formal proof
+  counts from the accepted November 28 baseline recorded above. Successful
+  GitHub captures on [December 1](https://github.com/XypherCore/monitrail/actions/runs/46579841820)
+  and [December 2](https://github.com/XypherCore/monitrail/actions/runs/46883226158)
+  were about 31 hours and 38 minutes apart. Their 24-hour export windows
+  leave about 7 hours and 38 minutes of evidence uncovered. A separate
+  retained snapshot could bridge this gap. Evidence coverage must be
+  reconciled before treating December 12 as an assessment date.
+- Scheduled capture changes from twice daily to every six hours on the
+  default branch. The signed export scope, retention and monitoring rules
+  are the same. Confirm that new captures succeed and their windows overlap.
+
 ## Open completion checks
 
 - [x] Production settings uploaded, DNS propagated and HTTPS verified.
