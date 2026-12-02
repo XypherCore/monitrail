@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { X509Certificate } from "node:crypto";
-import { constants, existsSync, readFileSync } from "node:fs";
-import { open, readFile } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
@@ -14,6 +14,9 @@ import { isTelegramBotToken } from "../../src/alerts/telegram-target.ts";
 import { postgresOptions, postgresProject, readPostgresUrl, readRuntimePostgresUrl, validateDatabaseCaPem } from "../../src/db/postgres-config.ts";
 import { createWebGuard, WebGuardError } from "../../src/security/web-ssrf.ts";
 import { readPrivateConfiguration } from "./configure-production.ts";
+import { readOnlyPrivateConfiguration } from "./read-private-configuration.ts";
+
+export { readOnlyPrivateConfiguration };
 
 type Environment = Readonly<Record<string, string | undefined>>;
 type Operation = { uploadCheckerKey: boolean; registerTelegram: boolean };
@@ -256,18 +259,6 @@ function telegramDatabaseOptions(saved: Environment, ambient: Environment) {
   assertNoAmbientCaOverrides(saved, ambient);
   assertValidDatabaseCaSource(saved);
   return postgresOptions(databaseCaFile(saved), saved.DATABASE_CA_PEM);
-}
-
-/** Audit reads must not change file permissions or follow a private-file symlink. */
-export async function readOnlyPrivateConfiguration(file: URL): Promise<{ content: string }> {
-  try {
-    const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
-    try {
-      const info = await handle.stat();
-      if (!info.isFile() || info.size > 262_144 || (info.mode & 0o077) !== 0 || (process.getuid && info.uid !== process.getuid())) throw invalid();
-      return { content: await handle.readFile("utf8") };
-    } finally { await handle.close(); }
-  } catch { throw invalid(); }
 }
 
 /** Read-only local validation. No database, provider, Wrangler or target requests occur. */

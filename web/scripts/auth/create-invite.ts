@@ -1,11 +1,11 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { lstat, open, unlink } from "node:fs/promises";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
 import postgres from "postgres";
 import { postgresOptions, readRuntimePostgresUrl } from "../../src/db/postgres-config.ts";
-import { readPrivateConfiguration } from "../deploy/configure-production.ts";
+import { readOnlyPrivateConfiguration } from "../deploy/read-private-configuration.ts";
 
 type Environment = Readonly<Record<string, string | undefined>>;
 export type InviteStore = {
@@ -22,6 +22,16 @@ type Dependencies = {
   readConfiguration(file: URL): Promise<{ content: string }>;
   openOutput(file: URL): Promise<InviteOutput>;
 };
+
+type InviteStage = "validating the local settings" | "connecting to or writing the invite database" | "saving the private invite file";
+
+class InviteCreationError extends Error {
+  readonly stage: InviteStage;
+  constructor(stage: InviteStage) {
+    super("Invite creation failed.");
+    this.stage = stage;
+  }
+}
 
 export function parseInviteArguments(args: readonly string[], nodeEnv: string | undefined) {
   if (args.length !== 1 || !["--confirm-invite", "--confirm-production-invite"].includes(args[0]) ||
@@ -69,12 +79,13 @@ function assertNoAmbientOverrides(saved: Environment, ambient: Environment) {
 
 /** Owner-only command. No invitation code is returned or printed. */
 export async function createInvite(args: readonly string[], env: Environment = process.env, dependencies: Partial<Dependencies> = {}) {
+  let stage: InviteStage = "validating the local settings";
   try {
     const mode = parseInviteArguments(args, env.NODE_ENV);
     let configuration = env;
     if (mode.production) {
       const file = new URL("../../.env.production.local", import.meta.url);
-      const { content } = await (dependencies.readConfiguration ?? readPrivateConfiguration)(file);
+      const { content } = await (dependencies.readConfiguration ?? readOnlyPrivateConfiguration)(file);
       configuration = parseEnv(content);
       assertNoAmbientOverrides(configuration, env);
       // postgresOptions has process-level CA defaults, including when env was injected.
@@ -85,6 +96,9 @@ export async function createInvite(args: readonly string[], env: Environment = p
       ? resolve(fileURLToPath(new URL("../../", import.meta.url)), configuration.DATABASE_CA_FILE)
       : configuration.DATABASE_CA_FILE;
     const options = mode.production ? postgresOptions(caFile, configuration.DATABASE_CA_PEM) : postgresOptions();
+    const openOutput = dependencies.openOutput ?? openInviteOutput;
+    let destination = mode.destination;
+    stage = "connecting to or writing the invite database";
     const store = (dependencies.openStore ?? openInviteStore)(runtime, options);
     let output: InviteOutput | undefined;
     let closed = false;
@@ -94,10 +108,19 @@ export async function createInvite(args: readonly string[], env: Environment = p
       try {
         await store.transaction(async (transaction) => {
           await transaction.insertHash(hash);
-          output = await (dependencies.openOutput ?? openInviteOutput)(mode.destination);
+          stage = "saving the private invite file";
+          try {
+            output = await openOutput(destination);
+          } catch (error) {
+            if (!mode.production || !(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+            // The filename identifier is independent of the invitation secret.
+            destination = new URL(`.env.invite.production.${randomUUID()}.local`, destination);
+            output = await openOutput(destination);
+          }
           await output.writeFile(`INVITE_CODE=${code}\n`);
           await output.close();
           closed = true;
+          stage = "connecting to or writing the invite database";
         });
       } catch {
         if (output) {
@@ -106,23 +129,23 @@ export async function createInvite(args: readonly string[], env: Environment = p
         }
         throw new Error();
       }
-      return { production: mode.production };
+      return { production: mode.production, filename: `web/${basename(fileURLToPath(destination))}` };
     } finally {
-      await store.close();
+      // A disconnect failure cannot undo a committed invitation.
+      await store.close().catch(() => {});
     }
   } catch {
-    throw new Error("Invite creation failed.");
+    throw new InviteCreationError(stage);
   }
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
-    const { production } = await createInvite(process.argv.slice(2));
-    console.log(production
-      ? "Single-use production invite saved in the ignored web/.env.invite.production.local file. Open that file locally to use it."
-      : "Single-use invite saved in the ignored web/.env.invite.local file. Open that file locally to use it.");
-  } catch {
-    console.error("Invite creation failed. The output file must be absent and the runtime database configured.");
+    const { production, filename } = await createInvite(process.argv.slice(2));
+    console.log(`Single-use ${production ? "production " : ""}invite saved. Open ${filename} locally to use it.`);
+  } catch (error) {
+    const stage = error instanceof InviteCreationError ? error.stage : "validating the local settings";
+    console.error(`Invite creation failed while ${stage}. No secret values were displayed.`);
     process.exitCode = 1;
   }
 }

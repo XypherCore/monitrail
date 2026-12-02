@@ -1,7 +1,7 @@
 import { createHash, X509Certificate } from "node:crypto";
 import { mkdtemp, readFile, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { getCACertificates } from "node:tls";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
@@ -149,15 +149,57 @@ describe("explicit local and production invite creation", () => {
     expect(new Set(rows.map((row) => row.code_hash)).size).toBe(2);
   });
 
-  it("rolls back the hash when an existing private output file refuses creation", async () => {
+  it("issues a second single-use invite while keeping the first private file intact", async () => {
+    const deps = dependencies();
+    const env = { DATABASE_URL: runtime };
+    const first = await createInvite(["--confirm-production-invite"], env, deps);
+    const firstPath = join(directory, basename(first.filename));
+    const original = await readFile(firstPath, "utf8");
+
+    const second = await createInvite(["--confirm-production-invite"], env, deps);
+    expect(second.filename).toMatch(/^web\/\.env\.invite\.production\.[a-f0-9-]{36}\.local$/);
+    const secondPath = join(directory, basename(second.filename));
+    const secondContent = await readFile(secondPath, "utf8");
+    expect(await readFile(firstPath, "utf8")).toBe(original);
+    expect(secondContent).not.toBe(original);
+    expect((await stat(secondPath)).mode & 0o777).toBe(0o600);
+    const hashes = [original, secondContent].map(content =>
+      createHash("sha256").update(content.trim().slice("INVITE_CODE=".length)).digest("hex"));
+    const rows = await client.query<{ code_hash: string }>("SELECT code_hash FROM invites");
+    expect(rows.rows.map(row => row.code_hash).sort()).toEqual(hashes.sort());
+  });
+
+  it("rolls back instead of choosing a different filename for permission errors", async () => {
+    const deps = dependencies();
+    deps.openOutput.mockRejectedValue(Object.assign(new Error("private-output-detail"), { code: "EACCES" }));
+    const error = await createInvite(["--confirm-production-invite"], { DATABASE_URL: runtime }, deps).catch(reason => reason);
+    expect(error).toMatchObject({ stage: "saving the private invite file" });
+    expect(String(error)).not.toContain("private-output-detail");
+    expect((await client.query("SELECT code_hash FROM invites")).rows).toHaveLength(0);
+    expect(deps.openOutput).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the original file when issuing an additional production invitation fails to commit", async () => {
     const deps = dependencies();
     const output = join(directory, ".env.invite.production.local");
     await writeFile(output, "existing-private-fixture", { mode: 0o600 });
+    failCommit = true;
     await expect(createInvite(["--confirm-production-invite"], { DATABASE_URL: runtime }, deps)).rejects.toThrow("Invite creation failed.");
     expect((await client.query("SELECT code_hash FROM invites")).rows).toHaveLength(0);
     expect(await readFile(output, "utf8")).toBe("existing-private-fixture");
+    expect(deps.openOutput).toHaveBeenCalledTimes(2);
+    const alternative = deps.openOutput.mock.calls[1][0];
+    await expect(stat(join(directory, basename(fileURLToPath(alternative))))).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("continues to refuse an existing development invite file", async () => {
+    const deps = dependencies();
+    const output = join(directory, ".env.invite.local");
+    await writeFile(output, "existing-private-fixture", { mode: 0o600 });
+    await expect(createInvite(["--confirm-invite"], { DATABASE_URL: runtime }, deps)).rejects.toThrow("Invite creation failed.");
+    expect((await client.query("SELECT code_hash FROM invites")).rows).toHaveLength(0);
+    expect(await readFile(output, "utf8")).toBe("existing-private-fixture");
     expect(deps.openOutput).toHaveBeenCalledOnce();
-    expect(close).toHaveBeenCalledOnce();
   });
 
   it.each(["write", "close"] as const)("rolls back and removes its partially created output after a %s failure", async (failure) => {
@@ -194,6 +236,14 @@ describe("explicit local and production invite creation", () => {
     deps.openOutput.mockResolvedValue({ ...output, close: closeOutput });
     beforeCommit = async () => { expect(closeOutput).toHaveBeenCalledOnce(); };
     await createInvite(["--confirm-production-invite"], { DATABASE_URL: runtime }, deps);
+  });
+
+  it("reports the saved filename when disconnect fails after a successful commit", async () => {
+    close.mockRejectedValueOnce(new Error("private-disconnect-detail"));
+    const result = await createInvite(["--confirm-production-invite"], { DATABASE_URL: runtime }, dependencies());
+    expect(result.filename).toBe("web/.env.invite.production.local");
+    expect((await client.query("SELECT code_hash FROM invites")).rows).toHaveLength(1);
+    expect((await stat(join(directory, basename(result.filename)))).isFile()).toBe(true);
   });
 
   it("removes only its newly created output when the database commit fails", async () => {

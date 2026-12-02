@@ -1,8 +1,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
+import { readOnlyPrivateConfiguration } from "../deploy/read-private-configuration.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const localFiles = [
@@ -43,9 +44,16 @@ async function configuredValues(): Promise<Set<string>> {
       if (value && value.length >= 12) values.add(value);
     }
   }
-  for (const file of process.env.CI === "true" ? [] : localFiles) {
+  const additionalInvites = process.env.CI === "true" ? [] : (await readdir(resolve(root, "web")))
+    .filter(name => /^\.env\.invite\.production\.[a-f0-9-]{36}\.local$/.test(name))
+    .map(name => `web/${name}`);
+  for (const file of process.env.CI === "true" ? [] : [...localFiles, ...additionalInvites]) {
     try {
-      const env = parseEnv(await readFile(resolve(root, file), "utf8"));
+      const path = resolve(root, file);
+      const content = additionalInvites.includes(file)
+        ? (await readOnlyPrivateConfiguration(pathToFileURL(path))).content
+        : await readFile(path, "utf8");
+      const env = parseEnv(content);
       for (const name of credentialNames) {
         const value = env[name];
         if (!value || value.length < 12) continue;
