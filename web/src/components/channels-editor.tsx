@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { channelTypeNames, type ChannelOption } from "./alert-channel-options";
 import styles from "./alert-channels.module.css";
+import { AccountTime } from "./account-time";
 import { MonitorRefresh } from "./monitor-refresh";
 
 type ListedChannel = ChannelOption & { isVerified: boolean };
@@ -11,11 +12,6 @@ type Feedback = { area: string; message: string; failed: boolean };
 type TelegramLink = { url: string; expires: number };
 
 const retryMessage = "The channel request could not be completed. Try again.";
-const expiryTime = new Intl.DateTimeFormat("en", {
-	timeStyle: "short",
-	timeZone: "UTC",
-});
-
 function telegramLinkFrom(value: unknown): TelegramLink | null {
 	if (
 		typeof value !== "object" ||
@@ -399,9 +395,7 @@ export function ChannelsEditor({
 							</div>
 							<p className="monitor-hint">
 								Expires at{" "}
-								<time dateTime={new Date(telegramLink.expires).toISOString()}>
-									{expiryTime.format(telegramLink.expires)} UTC
-								</time>
+								<AccountTime value={telegramLink.expires} />
 								.
 							</p>
 						</>

@@ -443,6 +443,22 @@ healthy result.
   default branch. The signed export scope, retention and monitoring rules
   are the same. Confirm that new captures succeed and their windows overlap.
 
+## Beta 2 rollout scope
+
+- The owner approved shipping the saved-login fix and UI polish. A valid
+  session on the same host shows Open dashboard on the landing page and
+  skips sign-in on the login route. The login card, invite disclosure,
+  dashboard metrics, loading states and first-party project credit are
+  included. Invite-only admission still applies.
+- Signed-in timestamps use the device time zone. The separate
+  account-saved time zone and its migration are deferred. This rollout
+  requires no database migration, Worker deploy or proof monitor edits.
+- The owner reported 100% dashboard coverage and zero incidents on December
+  15. Dashboard coverage measures observed time. The release proof counts
+  recorded checks in five-minute slots. GitHub capture timing still leaves
+  gaps within the formal proof window. Reconcile those intervals with
+  retained snapshots before scoring, or record a fresh fully evidenced run.
+
 ## Open completion checks
 
 - [x] Production settings uploaded, DNS propagated and HTTPS verified.

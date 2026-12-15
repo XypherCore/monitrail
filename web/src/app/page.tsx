@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { identity } from "../../../shared/identity";
+import { getCurrentUser } from "../auth/session";
 
 export default async function Home({
 	searchParams,
@@ -7,6 +8,8 @@ export default async function Home({
 	searchParams: Promise<{ account?: string | string[] }>;
 }) {
 	const deleted = (await searchParams).account === "deleted";
+	// Keep the public landing page available during an authentication outage.
+	const signedIn = !deleted && Boolean(await getCurrentUser().catch(() => null));
 	return (
 		<div className="public-page">
 			<a className="skip-link" href="#main-content">
@@ -23,14 +26,13 @@ export default async function Home({
 			<main className="landing-main" id="main-content">
 				<div className="landing-copy">
 					{deleted && <p role="status">Your account and its data have been deleted.</p>}
-					<p className="eyebrow">A home for your site status</p>
 					<h1>Website uptime and performance monitoring.</h1>
 					<p className="lede">
 						Keep your monitors, incident history and public status pages in one
 						workspace.
 					</p>
-					<Link className="button button-primary" href="/login">
-						Sign in <span aria-hidden="true">→</span>
+					<Link className="button button-primary" href={signedIn ? "/dashboard" : "/login"} prefetch={false}>
+						{signedIn ? "Open dashboard" : "Sign in"} <span aria-hidden="true">→</span>
 					</Link>
 				</div>
 				<section className="preview-card" aria-labelledby="preview-heading">
@@ -48,9 +50,6 @@ export default async function Home({
 							Up
 						</span>
 					</div>
-					<p className="preview-note">
-						A clear place to see how your sites are doing.
-					</p>
 				</section>
 			</main>
 			<footer className="public-footer">

@@ -3,32 +3,13 @@
 import { CartesianGrid, Line, LineChart, ReferenceArea, Tooltip, XAxis, YAxis } from "recharts";
 import { formatResponseTime } from "../monitors/insight-format";
 import type { LatencyBucket, MonitorRange, TimeSpan } from "../monitors/insight-types";
+import { AccountTime, useAccountTime } from "./account-time";
 import styles from "./monitor-history.module.css";
-
-const shortDay = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-const shortTime = new Intl.DateTimeFormat("en", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "UTC",
-});
-const bucketDate = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "UTC",
-});
 
 function BucketTooltip({ bucket }: { bucket: LatencyBucket }) {
   return (
     <div className={styles.tooltip}>
-      <strong>{bucketDate.format(bucket.start)} UTC</strong>
+      <strong><AccountTime value={bucket.start} /></strong>
       {bucket.samples === 0 ? (
         <p>No data</p>
       ) : (
@@ -53,6 +34,7 @@ export function ResponseChart({
   incidentBands: TimeSpan[];
   range: MonitorRange;
 }) {
+  const { clock } = useAccountTime();
   if (buckets.filter((bucket) => bucket.samples > 0).length < 2) {
     return <p className={styles.chartEmpty}>At least two data points are needed to show the chart.</p>;
   }
@@ -71,7 +53,11 @@ export function ResponseChart({
           dataKey="start"
           scale="time"
           domain={[window.start, window.end]}
-          tickFormatter={(value: number) => (range === "24h" ? shortTime : shortDay).format(value)}
+          tickFormatter={(value: number) => {
+            if (clock) return (range === "24h" ? clock.shortTime : clock.shortDay).format(value);
+            const iso = new Date(value).toISOString();
+            return range === "24h" ? iso.slice(11, 16) : iso.slice(5, 10);
+          }}
           tickCount={4}
           minTickGap={24}
           tickLine={false}
@@ -128,7 +114,7 @@ export function ResponseChart({
         <span>Average (ms)</span>
         <span>p95 (ms)</span>
         {incidentBands.length > 0 && <span className={styles.incidentLegend}>Confirmed incidents</span>}
-        <span>UTC · Gaps mean no data</span>
+        <span>{clock?.timeZone ?? "UTC"} · Gaps mean no data</span>
       </figcaption>
     </figure>
   );

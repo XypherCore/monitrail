@@ -40,22 +40,26 @@ export function LoginButtons({
   return (
     <div>
       {inviteOnly && (
-        <div className="invite-field">
-          <label htmlFor="invite-code">Invitation code</label>
-          <input
-            id="invite-code"
-            type="password"
-            value={inviteCode}
-            onChange={(event) => setInviteCode(event.target.value)}
-            autoComplete="off"
-            maxLength={256}
-            disabled={busy !== null}
-            aria-describedby="invite-help"
-          />
-          <p className="login-note" id="invite-help">
-            First-time sign-ins need an invitation. Returning users can leave this blank.
-          </p>
-        </div>
+        <details className="invite-options" open={initialError === "invite" || undefined}>
+          <summary>New account? Enter an invitation code</summary>
+          <div className="invite-field">
+            <label htmlFor="invite-code">Invitation code</label>
+            <input
+              id="invite-code"
+              type="password"
+              value={inviteCode}
+              onChange={(event) => setInviteCode(event.target.value)}
+              autoComplete="off"
+              maxLength={256}
+              disabled={busy !== null}
+              aria-invalid={hasError === "invite" || undefined}
+              aria-describedby={hasError === "invite" ? "invite-help login-error" : "invite-help"}
+            />
+            <p className="login-note" id="invite-help">
+              Enter the single-use code, then continue with GitHub or Google.
+            </p>
+          </div>
+        </details>
       )}
       <div className="provider-buttons" aria-busy={busy !== null}>
         <button
@@ -83,7 +87,7 @@ export function LoginButtons({
       </div>
       <div aria-live="polite" aria-atomic="true">
         {hasError && (
-          <p className="form-error">
+          <p className="form-error" id="login-error">
             {hasError === "account_conflict"
               ? "Sign in with the provider you used before."
               : hasError === "invite"

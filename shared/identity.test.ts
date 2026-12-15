@@ -3,7 +3,7 @@ import { checkerUserAgent, identity } from "./identity.ts";
 
 describe("project identity", () => {
   it("uses one brand across the footer, attribution and checker", () => {
-    expect(identity.footerText).toBe(identity.brandName);
+    expect(identity.footerText).toBe(`A ${identity.brandOwner} Project`);
     expect(identity.poweredByText).toBe(`Powered by ${identity.brandName}`);
     expect(checkerUserAgent("https://example.test/")).toBe(
       `${identity.brandName}/1.0 (+https://example.test/bot)`,

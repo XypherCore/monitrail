@@ -10,14 +10,14 @@ and [license][mit].
 | Version | Phase | Work and stopping point |
 | --- | --- | --- |
 | `v0.1.0-beta.1` | Phase 11 deployment | Released. The hosted beta is live with invite-only signups, and the MIT source is public. |
-| `v0.1.0-beta.2` | Phase 11 public beta readiness | Fix repeat invite issuance and verify the operator steps. Use the released beta for the three first-monitor trials. Review their feedback before rolling out the dashboard, time zone and branding changes. Verify the additive database migration, production build, mobile and keyboard flows, security checks and CI for the release commit. Record the hosted smoke check and stop before promoting the beta to a release candidate. |
+| `v0.1.0-beta.2` | Phase 11 public beta readiness | Release the repeat-invite fix, existing-session navigation, mobile sign-in, dashboard readability, device time display and project branding. Run the three first-monitor trials with the hosted beta and review the feedback. Account-saved time zones have a separate database migration and rollout. Stop before promoting the beta to a release candidate. |
 | `v1.0.0-rc.1` | Phase 11 proof and acceptance | Reconcile the capture gap, or start a fresh proof with uninterrupted evidence. Score 14 consecutive clean days under the existing rules, review every incident, and verify that all three first attempts reach Up in under 120 seconds. Publish the measured case study. Check the release candidate against the installed beta and rehearse upgrading and rolling back. Stop for candidate review. |
 | `v1.0.0` | Stable source release | Promote the accepted candidate once its required checks are green on the exact release commit. Publish the stable GitHub release with upgrade notes, known limits and the security reporting link. Verify the published tag and its source archives. |
 
 The proof that started November 28 could first be assessed after December 12
-at 18:21 IST. The GitHub captures leave an uncovered interval on December 1.
-The stable date depends on whether separately retained evidence fills that
-interval. If it cannot be filled, stable needs a fresh 14-day proof after
+at 18:21 IST. The GitHub captures leave uncovered intervals on December 1 and 2.
+The stable date depends on whether separately retained evidence fills those
+intervals. If they cannot be filled, stable needs a fresh 14-day proof after
 capture continuity is restored. There are still three real onboarding trials
 to record. See the [Phase 11 verification log][phase11].
 

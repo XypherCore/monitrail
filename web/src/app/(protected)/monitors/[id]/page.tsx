@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentDataAccess, requireUser } from "../../../../auth/session";
+import { AccountTime } from "../../../../components/account-time";
+import { LoadingStatus } from "../../../../components/loading-status";
 import { MonitorEditor } from "../../../../components/monitor-editor";
 import { MonitorHistory } from "../../../../components/monitor-history";
 import { MonitorRefresh } from "../../../../components/monitor-refresh";
@@ -15,11 +17,6 @@ import {
 import { isMonitorId } from "../../../../monitors/input";
 
 const incidentsPerPage = 20;
-const dateTime = new Intl.DateTimeFormat("en", {
-	dateStyle: "medium",
-	timeStyle: "short",
-	timeZone: "UTC",
-});
 const incidentCauses = {
 	dns: "DNS lookup failed",
 	timeout: "Connection timed out",
@@ -36,6 +33,7 @@ const closureReasons = {
 	blocked: "Blocked",
 } satisfies Record<NonNullable<IncidentDto["resolvedReason"]>, string>;
 const statusNotes: Partial<Record<MonitorDto["status"], string>> = {
+	up: "Latest check passed.",
 	pending: "Waiting for first check",
 	confirming: "A recheck runs in about 60 seconds.",
 	paused: "Monitoring is paused.",
@@ -43,12 +41,6 @@ const statusNotes: Partial<Record<MonitorDto["status"], string>> = {
 		"This address is blocked. Save an address that passes validation before resuming.",
 	unknown: "No recent checks.",
 };
-
-function IncidentTime({ value }: { value: Date }) {
-	return (
-		<time dateTime={value.toISOString()}>{dateTime.format(value)} UTC</time>
-	);
-}
 
 function duration(start: Date, end: number): string {
 	const minutes = Math.max(0, Math.floor((end - start.getTime()) / 60_000));
@@ -101,7 +93,6 @@ async function IncidentLog({
 	return (
 		<section
 			className="section-panel incident-log"
-			id="incident-log"
 			aria-labelledby="incident-log-heading"
 		>
 			<div className="panel-heading">
@@ -116,20 +107,20 @@ async function IncidentLog({
 								<div>
 									<dt>Observed start</dt>
 									<dd>
-										<IncidentTime value={incident.startedAt} />
+										<AccountTime value={incident.startedAt} />
 									</dd>
 								</div>
 								<div>
 									<dt>Confirmed</dt>
 									<dd>
-										<IncidentTime value={incident.confirmedAt} />
+										<AccountTime value={incident.confirmedAt} />
 									</dd>
 								</div>
 								<div>
 									<dt>Resolved</dt>
 									<dd>
 										{incident.resolvedAt ? (
-											<IncidentTime value={incident.resolvedAt} />
+											<AccountTime value={incident.resolvedAt} />
 										) : (
 											"Ongoing"
 										)}
@@ -154,7 +145,7 @@ async function IncidentLog({
 									<div>
 										<dt>Recovery confirmed</dt>
 										<dd>
-											<IncidentTime value={incident.resolvedConfirmedAt} />
+											<AccountTime value={incident.resolvedConfirmedAt} />
 										</dd>
 									</div>
 								)}
@@ -203,9 +194,7 @@ function IncidentLogLoading() {
 				<h2 id="incident-loading-heading">Incident log</h2>
 			</div>
 			<div className="insight-loading-panel">
-				<p className="sr-only" role="status">
-					Loading incidents…
-				</p>
+				<LoadingStatus>Loading incidents…</LoadingStatus>
 				<div className="skeleton-block" aria-hidden="true" />
 			</div>
 		</section>
@@ -266,10 +255,13 @@ export default async function MonitorPage({
 					)}
 					{monitor.status === "down" && openIncidentStartedAt && (
 						<span className="monitor-state-note">
-							Since <IncidentTime value={openIncidentStartedAt} />
+							Since <AccountTime value={openIncidentStartedAt} />
 						</span>
 					)}
 				</div>
+				{monitor.lastCheckedAt && (
+					<p className="monitor-state-note">Last checked <AccountTime value={monitor.lastCheckedAt} /></p>
+				)}
 				{monitor.status === "unknown" && (
 					<a
 						className="monitor-back-link monitor-status-anchor"
@@ -285,15 +277,17 @@ export default async function MonitorPage({
 				monitorId={id}
 				incidentPage={incidentPage}
 			/>
-			<Suspense fallback={<IncidentLogLoading />}>
-				<IncidentLog
-					access={access}
-					monitorId={id}
-					now={insights.window.end}
-					page={incidentPage}
-					range={range}
-				/>
-			</Suspense>
+			<div id="incident-log">
+				<Suspense fallback={<IncidentLogLoading />}>
+					<IncidentLog
+						access={access}
+						monitorId={id}
+						now={insights.window.end}
+						page={incidentPage}
+						range={range}
+					/>
+				</Suspense>
+			</div>
 			<MonitorSubscriptions
 				monitorId={id}
 				channels={channels}

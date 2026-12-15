@@ -1,9 +1,11 @@
+import { LoadingStatus } from "../../../components/loading-status";
+
 export default function DashboardLoading() {
 	return (
 		<>
 			<div className="page-heading">
 				<h1>Dashboard</h1>
-				<p role="status">Loading monitors…</p>
+				<LoadingStatus>Loading monitors…</LoadingStatus>
 			</div>
 			<section
 				className="section-panel"

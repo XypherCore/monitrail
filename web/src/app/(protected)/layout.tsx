@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { identity } from "../../../../shared/identity";
+import { AccountTimeProvider } from "../../components/account-time";
 import { requireUser } from "../../auth/session";
 import { AppNavigation } from "../../components/app-navigation";
 import { SessionRefresh } from "../../components/session-refresh";
@@ -44,8 +45,9 @@ export default async function ProtectedLayout({
 					</div>
 				</header>
 				<main className="app-main" id="main-content">
-					{children}
+					<AccountTimeProvider>{children}</AccountTimeProvider>
 				</main>
+				<footer className="public-footer">{identity.footerText}</footer>
 			</div>
 		</div>
 	);

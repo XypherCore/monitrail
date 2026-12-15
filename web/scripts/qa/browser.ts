@@ -140,7 +140,15 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
   let secondSession = newFixtureSession(owner);
   const privateSessions = [session, secondSession];
   const checks: string[] = [];
-  const errors: string[] = [];
+  const errors: { stage: string; kind: string; category: string }[] = [];
+  function recordBrowserError(kind: string, text: string) {
+    const reactCode = /Minified React error #(\d{1,3})\b/.exec(text)?.[1];
+    const httpStatus = /responded with a status of ([45]\d{2})\b/.exec(text)?.[1];
+    const category = reactCode ? `react-${reactCode}` : httpStatus ? `http-${httpStatus}` :
+      /content security policy/i.test(text) ? "content-security-policy" :
+      /hydrat/i.test(text) ? "hydration" : /net::ERR_/.test(text) ? "network" : "unclassified";
+    errors.push({ stage, kind, category });
+  }
   const external: string[] = [];
   const screenshots: string[] = [];
   let stage = "seed isolated owners";
@@ -167,7 +175,11 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
         (${foreignPage},${other},${foreignMonitor})`;
     });
 
-    const ownerContext = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 360, height: 820 } });
+    const ownerContext = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      timezoneId: "America/New_York",
+      viewport: { width: 360, height: 820 },
+    });
     const anonymous = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 360, height: 820 } });
     const noScript = await browser.newContext({ ignoreHTTPSErrors: true, javaScriptEnabled: false, viewport: { width: 360, height: 820 } });
     for (const context of [ownerContext, anonymous, noScript]) {
@@ -182,8 +194,8 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
         return route.abort();
       });
       context.on("page", (page) => {
-        page.on("pageerror", () => errors.push("page error"));
-        page.on("console", (message) => { if (message.type() === "error") errors.push("console error"); });
+        page.on("pageerror", (error) => recordBrowserError("page", error.message));
+        page.on("console", (message) => { if (message.type() === "error") recordBrowserError("console", message.text()); });
       });
     }
     for (const context of [ownerContext, anonymous, noScript]) {
@@ -245,14 +257,38 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
     await visit(visitor, `${origin}/`);
     await activate(visitor, visitor.getByRole("link", { name: "Sign in", exact: true }));
     await expect(visitor.getByRole("button", { name: "Continue with GitHub", exact: true })).toBeVisible();
+    await assertViewport(visitor);
+    const inviteField = visitor.getByLabel("Invitation code");
+    await expect(inviteField).not.toBeVisible();
+    await activate(visitor, visitor.locator("summary").filter({ hasText: "New account?" }));
+    await expect(inviteField).toBeVisible();
+    await assertViewport(visitor);
+    screenshots.push("login-mobile.png");
+    await visitor.screenshot({ path: join(reportDirectory, "login-mobile.png"), fullPage: true });
     await typeValue(visitor, visitor.getByLabel("Invitation code"), "synthetic-unused-invitation");
     await activate(visitor, visitor.getByRole("button", { name: "Continue with GitHub", exact: true }));
     await expect(visitor.getByRole("heading", { name: "Authorization fixture" })).toBeVisible();
     assert.equal(providerNavigation, 1);
+    await visit(visitor, `${origin}/login?error=invite`);
+    await expect(inviteField).toBeVisible();
+    await expect(inviteField).toHaveAttribute("aria-invalid", "true");
+    await expect(inviteField).toHaveAccessibleDescription(/valid unused invitation code/);
     await visit(visitor, `${origin}/bot`);
     await expect(visitor.getByRole("heading", { name: "About the checker" })).toBeVisible();
     await tabTo(visitor, visitor.getByRole("link", { name: "abuse@example.invalid" }));
     checks.push("Landing and sign-in were keyboard operable, OAuth reached an intercepted authorization page, and the abuse contact was keyboard reachable.");
+
+    stage = "open a new tab with an existing session";
+    const signedInTab = await ownerContext.newPage();
+    await visit(signedInTab, `${origin}/`);
+    await expect(signedInTab.getByRole("link", { name: "Open dashboard", exact: true })).toHaveAttribute("href", "/dashboard");
+    await signedInTab.goto(`${origin}/login?next=%2Fsettings`);
+    await expect(signedInTab).toHaveURL(`${origin}/settings`);
+    await signedInTab.goto(`${origin}/login?next=%2F%2Fexample.invalid`);
+    await expect(signedInTab).toHaveURL(`${origin}/dashboard`);
+    assert.equal(providerNavigation, 1);
+    await signedInTab.close();
+    checks.push("An existing session in a new tab showed Open dashboard and skipped OAuth on the login route. Unsafe destinations fell back to the dashboard.");
 
     stage = "create, verify, rename and delete a webhook channel";
     await visit(page, `${origin}/dashboard`);
@@ -329,6 +365,25 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
     await expect(page.getByText("Waiting for first check", { exact: false }).first()).toBeVisible();
     assert.equal((await db`SELECT count(*)::int AS count FROM monitor_alert_channels WHERE monitor_id=${monitorId}`)[0].count, 3);
     await observe(200);
+    stage = "first healthy result and device time zone";
+    await visit(page, `${origin}/dashboard`);
+    const row = page.getByRole("listitem").filter({ hasText: "QA checkout" });
+    await expect(row.getByText("Up", { exact: true })).toBeVisible();
+    await expect(row.getByRole("link", { name: /QA checkout.*View monitor.*\bUp\b/ })).toBeVisible();
+    await expect(row.getByText("Not enough data", { exact: true })).toBeVisible();
+    await expect(row.getByText("Latest check passed.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Monitors", exact: true }).getByText(/Availability needs at least one hour/)).toBeVisible();
+    screenshots.push("first-check-dashboard-mobile.png");
+    await page.screenshot({ path: join(reportDirectory, "first-check-dashboard-mobile.png"), fullPage: true });
+    const lastCheck = row.locator("time[datetime]").first();
+    const instant = await lastCheck.getAttribute("datetime");
+    assert(instant);
+    await expect(lastCheck).toHaveAttribute("title", /GMT[-−]0?[45]$/);
+    await refresh(page);
+    await expect(lastCheck).toHaveAttribute("datetime", instant);
+    await expect(lastCheck).toHaveAttribute("title", /GMT[-−]0?[45]$/);
+    await visit(page, `${origin}/monitors/${monitorId}`);
+    checks.push("On mobile a first healthy check appeared with insufficient availability history. Device time was displayed after reload without changing the check instant.");
     await db`UPDATE monitors SET created_at=clock_timestamp()-interval '2 days' WHERE id=${monitorId}`;
     await db`INSERT INTO checks(attempt_id,monitor_id,config_rev,checked_at,ok,status_code,response_ms)
       SELECT gen_random_uuid(),${monitorId},1,instant,true,200,120
@@ -501,6 +556,7 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
     await visit(page, `${origin}/settings`);
     await activate(page, page.getByRole("button", { name: "Sign out", exact: true }));
     await expect(page).toHaveURL(`${origin}/`);
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
     assert.equal((await db`SELECT count(*)::int AS count FROM sessions WHERE session_token=${session.token}`)[0].count, 0);
     const protectedAfterLogout = await page.goto(`${origin}/settings`);
     assert.equal(protectedAfterLogout?.status(), 200);
@@ -545,6 +601,7 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
     await page.goto(`${origin}/dashboard`);
     await expect(page).toHaveURL(/\/login\?next=/);
     checks.push("Logout revoked the current session. Keyboard account deletion revoked all sessions, removed public visibility, preserved the other owner and showed the landing confirmation.");
+    stage = "verify no browser errors or unexpected requests";
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     const summary = {
@@ -560,7 +617,7 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
   } catch (error) {
     const location = error instanceof Error ? error.stack?.split("\n").find((line) => line.includes("/qa/browser.ts:"))?.trim() : undefined;
     await writeFile(join(reportDirectory, "browser.json"), `${JSON.stringify({ passed: false, stage, error: error instanceof Error ? error.name : "Unknown", location,
-      idleFixtureSessionActive, restoredFixtureSessionActive, keyboard: error instanceof KeyboardControlError ? error.diagnostics : undefined,
+      idleFixtureSessionActive, restoredFixtureSessionActive, browserErrors: errors.slice(0, 20), keyboard: error instanceof KeyboardControlError ? error.diagnostics : undefined,
     }, null, 2)}\n`, { mode: 0o600 });
     throw new Error(`Browser verification failed during ${stage}.`);
   } finally {

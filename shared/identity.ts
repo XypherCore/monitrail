@@ -1,13 +1,14 @@
 const brandName = "Monitrail";
+const brandOwner = "XypherCore";
 
 export const identity = Object.freeze({
   brandName,
-  brandOwner: "XypherCore",
+  brandOwner,
   sourceRepository: "https://github.com/XypherCore/monitrail",
   maintainerName: brandName,
   maintainerEmail: "dev@monitrail.invalid",
   monogram: brandName.charAt(0).toLowerCase(),
-  footerText: brandName,
+  footerText: `A ${brandOwner} Project`,
   poweredByText: `Powered by ${brandName}`,
   abuseContactEmail(env: Readonly<{ ABUSE_CONTACT_EMAIL?: string }>): string | undefined {
     const address = env.ABUSE_CONTACT_EMAIL;

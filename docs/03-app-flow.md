@@ -3,7 +3,7 @@
 ## Pages
 | Route | Auth | Purpose |
 |---|---|---|
-| `/` | public | Short landing page, one sign-in CTA |
+| `/` | public | Short landing page with Sign in or Open dashboard |
 | `/login` | public | OAuth buttons (GitHub, Google); invite code step while `SIGNUP_MODE=invite` |
 | `/dashboard` | user | All monitors with state, availability, avg response |
 | `/monitors/new` | user | Create a monitor |
@@ -27,6 +27,11 @@ New visitor: one headline, one line of explanation, a sample status card,
 
 ## Auth flow
 Landing -> Sign in -> OAuth provider -> callback -> `/dashboard`.
+If a tab already has a valid session on this origin, the landing page
+offers Open dashboard. Visiting `/login` with that session goes to the
+validated destination or to the dashboard. A new user expands the
+invitation field. Returning users without a session choose their original
+provider and can leave the field closed.
 In invite mode a first-time user enters an invite code before the account
 is created. Logout returns to `/`. Unauthenticated access to a user route
 redirects to `/login?next=<path>`; `next` is accepted only if it is a
@@ -46,6 +51,10 @@ anything else becomes `/dashboard`.
 Unknown is never styled or counted as Up.
 The dashboard and monitor detail refresh once per minute while the tab is
 visible.
+Each dashboard row shows the latest state and when the last accepted check
+ran. Down links to the incident log, Paused to monitor actions, and Blocked
+to the URL settings. On a first healthy check, the monitor shows Up while
+availability can still show "Not enough data" for the selected window.
 
 ## Key journeys
 **1. Add a monitor**

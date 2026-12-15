@@ -50,8 +50,11 @@ figures). System fallback. Base 14 px for dense tables; headings 20 / 24 / 32.
 - Radius 10 px on cards, 8 px on inputs and buttons.
 - Borders over shadows; one subtle shadow on popovers at most.
 - Inputs and buttons use `--border-strong`.
-- Monitor row: state, name, URL (mono, truncated, query string masked),
-  availability 24 h, avg response, last checked (relative).
+- Monitor rows group the current state with last-check freshness. The site
+  name, masked URL and action appear together. Historical metrics show
+  24-hour availability with coverage and average response time. When any
+  row lacks enough data, show one explanation for the list: availability
+  needs at least one observed hour and 50% coverage.
 - Forms: visible labels, inline validation, helper text for URL rules.
 - Destructive actions use `--down` only inside confirm dialogs.
 
@@ -72,6 +75,9 @@ figures). System fallback. Base 14 px for dense tables; headings 20 / 24 / 32.
 ## Motion
 120 to 180 ms ease-out on hover and state changes only. A slow pulse on the
 Confirming and Pending dots. Honour `prefers-reduced-motion` completely.
+During navigation, show the product monogram and a readable loading status
+inside the existing skeleton until the content arrives. The mark is static.
+First-party pages carry the shared project credit in their footer.
 
 ## Responsive
 Mobile-first. Sidebar becomes a bottom tab bar under 768 px. The monitor

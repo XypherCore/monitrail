@@ -173,14 +173,6 @@ code,
 	margin: auto;
 	padding: 60px 28px 100px;
 }
-.eyebrow {
-	margin-bottom: 20px;
-	color: var(--muted);
-	font-size: 12px;
-	font-weight: 500;
-	letter-spacing: 0.075em;
-	text-transform: uppercase;
-}
 .landing-copy h1 {
 	max-width: 540px;
 	font-size: clamp(32px, 4vw, 48px);
@@ -267,12 +259,6 @@ code,
 .status-pending .status-dot {
 	animation: pending-pulse 2s ease-in-out infinite;
 }
-.preview-note {
-	padding: 16px 22px;
-	border-top: 1px solid var(--border);
-	color: var(--muted);
-	font-size: 12px;
-}
 .public-footer {
 	padding: 20px 28px;
 	color: var(--muted);
@@ -289,13 +275,17 @@ code,
 }
 .login-card {
 	width: 100%;
-	max-width: 400px;
+	max-width: 440px;
+	padding: clamp(20px, 5vw, 32px);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--panel);
 }
 .login-card h1 {
 	margin-bottom: 12px;
 }
 .login-description {
-	margin-bottom: 30px;
+	margin-bottom: 24px;
 	color: var(--muted);
 }
 .provider-buttons {
@@ -303,11 +293,9 @@ code,
 	gap: 12px;
 }
 .provider-button {
-	position: relative;
 	justify-content: flex-start;
 	width: 100%;
-	padding-left: 20px;
-	background: var(--panel);
+	min-height: 48px;
 }
 .provider-symbol {
 	display: inline-flex;
@@ -318,9 +306,8 @@ code,
 	font-weight: 650;
 }
 .login-note {
-	margin-top: 24px;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
 }
 .form-error {
 	margin-top: 18px;
@@ -378,6 +365,11 @@ code,
 }
 .app-workspace {
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.app-workspace > footer {
+	margin-top: auto;
 }
 .app-header {
 	display: flex;
@@ -481,6 +473,22 @@ code,
 .empty-state .availability-note {
 	margin-top: 12px;
 }
+.monitor-availability-note {
+	margin: 0;
+	padding: 12px 22px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.dashboard-availability-note {
+	border-bottom: 1px solid var(--border);
+	background: var(--panel-2);
+}
+.monitor-count {
+	margin-left: 8px;
+	color: var(--muted);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
 .monitor-list {
 	margin: 0;
 	padding: 0;
@@ -488,7 +496,7 @@ code,
 }
 .monitor-row-link {
 	display: grid;
-	grid-template-columns: minmax(0, 1.4fr) minmax(88px, 0.65fr) minmax(0, 2fr);
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.5fr);
 	align-items: center;
 	gap: 16px;
 	min-height: 44px;
@@ -532,6 +540,9 @@ code,
 	gap: 12px;
 	margin: 0;
 }
+.monitor-row-metrics {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .monitor-row-metrics dt,
 .incident-fields dt {
 	margin-bottom: 4px;
@@ -548,6 +559,11 @@ code,
 	font-family: "Geist Mono", ui-monospace, monospace;
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
+}
+.monitor-row-value {
+	color: var(--text);
+	font-size: 14px;
+	font-weight: 550;
 }
 .monitor-row-coverage {
 	display: block;
@@ -602,6 +618,8 @@ code,
 }
 .incident-log {
 	margin: 20px 0;
+}
+#incident-log {
 	scroll-margin-block: 16px;
 }
 .incident-list {
@@ -723,16 +741,15 @@ code,
 	border-color: var(--down);
 	color: var(--down);
 }
-.skeleton-heading,
+.loading-status {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--muted);
+}
 .skeleton-block {
 	border-radius: 8px;
 	background: var(--panel-2);
-}
-.skeleton-heading {
-	width: 40%;
-	height: 22px;
-}
-.skeleton-block {
 	height: 44px;
 }
 .account-details {
@@ -789,6 +806,9 @@ code,
 	.preview-card {
 		width: 100%;
 		max-width: 470px;
+	}
+	.login-main {
+		padding: 24px 18px 52px;
 	}
 	.app-shell {
 		display: block;
@@ -863,9 +883,18 @@ code,
 		max-width: 100%;
 	}
 	.monitor-row-state {
-		display: flex;
-		flex-wrap: wrap;
+		grid-template-columns: auto 1fr;
 		align-items: baseline;
+	}
+	.monitor-row-state > :last-child {
+		grid-column: 1 / -1;
+	}
+	.monitor-row-metrics {
+		padding-top: 12px;
+		border-top: 1px solid var(--border);
+	}
+	.dashboard-availability-note {
+		padding-inline: 18px;
 	}
 	.incident-fields {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -903,10 +932,25 @@ code,
 		animation: none;
 	}
 }
+.invite-options {
+	margin-bottom: 16px;
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+	background: var(--bg);
+}
+.invite-options summary {
+	min-height: 44px;
+	padding: 11px 12px;
+	cursor: pointer;
+	color: var(--accent);
+}
+.invite-options[open] summary {
+	border-bottom: 1px solid var(--border);
+}
 .invite-field {
   display: grid;
   gap: 8px;
-  margin-bottom: 20px;
+  padding: 12px;
 }
 
 .invite-field input {

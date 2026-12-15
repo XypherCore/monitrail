@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  availabilityRequirement,
   formatAvailability,
   formatCoverage,
   formatResponseTime,
@@ -46,7 +47,7 @@ export function MonitorHistory({
         <div>
           <dt>Availability</dt>
           <dd>{formatAvailability(availability.percent)}</dd>
-          <dd className={styles.coverage}>Coverage {formatCoverage(availability.coverage)}</dd>
+          <dd className={styles.coverage}>{formatCoverage(availability.coverage)} coverage</dd>
         </div>
         <div>
           <dt>Average response</dt>
@@ -57,6 +58,9 @@ export function MonitorHistory({
           <dd>{formatResponseTime(latency.p95Ms)}</dd>
         </div>
       </dl>
+      <p className="monitor-availability-note">
+        {availability.percent === null ? availabilityRequirement : "Coverage shows how much of this period counted toward availability."}
+      </p>
       <div className={styles.section}>
         <h3>Response time</h3>
         <ResponseChart
