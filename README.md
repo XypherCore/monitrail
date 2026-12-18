@@ -9,11 +9,10 @@ response time. Two consecutive failures open an incident. Two consecutive
 successes confirm recovery. Send alerts to Telegram, Slack, Discord or a
 webhook, and share a public status page with the people who rely on your site.
 
-- **Use the hosted service.** With a private, single-use invite from the
-  maintainer, sign in with GitHub or Google and add your first URL. Returning
-  users sign in with their original provider. New accounts require an invite
-  during the live trial to limit abuse and keep capacity available for
-  scheduled checks. [Open Monitrail](https://monitrail.duckdns.org/login)
+- **See it running.** Visit the [Aelvon status page](https://monitrail.duckdns.org/status/op-loki)
+  for a public example, or read the [project showcase](docs/showcase.md).
+  The [hosted dashboard](https://monitrail.duckdns.org/login) uses GitHub or
+  Google sign-in. New hosted accounts require a private single-use invite.
 - **Run your own instance.** Anyone can use and modify the source under the
   MIT license. You control your deployment and issue your own invites. Start
   with [database setup](#database-development), [authentication](#authentication-development)

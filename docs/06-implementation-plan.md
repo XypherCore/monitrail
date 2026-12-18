@@ -7,7 +7,7 @@ scope. One phase per agent session, one branch per phase:
 verified and recorded. A second model reviews each phase diff against docs 01
 to 05 before merge.
 
-Status legend: [ ] open, [~] in progress, [x] done
+Status legend: [ ] open, [~] in progress, [x] verified, [-] closed by owner sign-off
 
 ## Week 1 — Foundation and security
 - [x] **Phase 0: Setup.** Repo, folders per doc 02, `.env.example`, lint,
@@ -112,7 +112,7 @@ Status legend: [ ] open, [~] in progress, [x] done
   See the [Phase 10 verification log](phase-10-verification.md).
 
 ## Proof milestone
-- [~] **Phase 11: Deploy and dogfood.** Production environment, owner
+- [-] **Phase 11: Deploy and dogfood.** Production environment, owner
   decisions on hosting, database and open-source license recorded, public
   source release at deployment, invite-only signups. Monitor
   the Aelvon portfolio and Monitrail itself for 14
@@ -126,7 +126,9 @@ Status legend: [ ] open, [~] in progress, [x] done
   The [release roadmap](release-roadmap.md) defines the stops between the
   public beta, release candidate and stable source release.
 
-## Definition of done for the project
-Every core feature in doc 01 works end to end, the security suites pass in
-CI, the dogfood period is clean, and a stranger can create a monitor in
-under 2 minutes.
+## Project closeout
+
+The owner approved the public source release with the evidence on record.
+The original 14-day proof and three timed trials remain unverified. See the
+[decision log](07-decision-log.md#public-release-sign-off) and
+[public showcase](showcase.md).

@@ -10,23 +10,12 @@ and [license][mit].
 | Version | Phase | Work and stopping point |
 | --- | --- | --- |
 | `v0.1.0-beta.1` | Phase 11 deployment | Released. The hosted beta is live with invite-only signups, and the MIT source is public. |
-| `v0.1.0-beta.2` | Phase 11 public beta readiness | Release the repeat-invite fix, existing-session navigation, mobile sign-in, dashboard readability, device time display and project branding. Run the three first-monitor trials with the hosted beta and review the feedback. Account-saved time zones have a separate database migration and rollout. Stop before promoting the beta to a release candidate. |
-| `v1.0.0-rc.1` | Phase 11 proof and acceptance | Reconcile the capture gap, or start a fresh proof with uninterrupted evidence. Score 14 consecutive clean days under the existing rules, review every incident, and verify that all three first attempts reach Up in under 120 seconds. Publish the measured case study. Check the release candidate against the installed beta and rehearse upgrading and rolling back. Stop for candidate review. |
-| `v1.0.0` | Stable source release | Promote the accepted candidate once its required checks are green on the exact release commit. Publish the stable GitHub release with upgrade notes, known limits and the security reporting link. Verify the published tag and its source archives. |
+| Hosted beta update | Phase 11 beta rollout | Deployed on December 15 with saved-login navigation, mobile sign-in, dashboard readability, device time display and project branding. |
+| `v1.0.0` | Phase 11 source release | Owner approved public release of the deployed version and waived the remaining proof and trial gates for closeout. |
 
-The proof that started November 28 could first be assessed after December 12
-at 18:21 IST. The GitHub captures leave uncovered intervals on December 1 and 2.
-The stable date depends on whether separately retained evidence fills those
-intervals. If they cannot be filled, stable needs a fresh 14-day proof after
-capture continuity is restored. There are still three real onboarding trials
-to record. See the [Phase 11 verification log][phase11].
-
-For performance during beta and release candidate verification, repeat the
-existing browser audits on the same routes and device profile. Compare route
-performance with the beta, investigate regressions on the dashboard and
-monitor detail, and report the measured scores alongside the first healthy
-check times from real trials. The synthetic Lighthouse scores measure page
-performance. The trials measure the full setup journey.
+The [verification log][phase11] records the checks performed and the limits
+of the available evidence. The [showcase](showcase.md) is ready to share.
+GitHub Releases carries the public version and source archives.
 
 Public hosted registration requires the owner's hosting and admission
 decision under [the existing hosting policy][hosting]. Keep the approved

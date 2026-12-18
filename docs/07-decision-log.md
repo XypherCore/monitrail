@@ -151,6 +151,16 @@ first, then the code.
   subrequest budget); replaced by web-side validation plus compensating
   controls.
 
+## Public release sign-off
+
+- The owner accepted the existing evidence for the `v1.0.0` source release
+  and project closeout. The 14-day receipt-based proof and three qualifying
+  timed onboarding trials were waived as release gates. The verification log
+  keeps their measured status, so neither is reported as passed.
+- The MIT release covers the deployed app and checker source. Hosted access
+  continues under the approved invite-only configuration. The separate
+  account-saved time zone preview is outside this release.
+
 ## Remaining owner decisions
 1. Hosting and commercial status must be reconsidered before opening public
    signups (doc 02, "Hosting terms"). The launch choices above cover the

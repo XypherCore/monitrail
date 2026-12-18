@@ -459,7 +459,27 @@ healthy result.
   gaps within the formal proof window. Reconcile those intervals with
   retained snapshots before scoring, or record a fresh fully evidenced run.
 
-## Open completion checks
+## Public release and project closeout
+
+The owner authorized Monitrail's public source release and accepted the
+available evidence for project closeout. Two release gates were waived:
+the incomplete formal 14-day receipt proof and the three qualifying timed
+onboarding trials. The checklist below records them as unverified.
+
+The deployed December 15 revision passed
+[GitHub CI](https://github.com/XypherCore/monitrail/actions/runs/49537206924),
+including browser and storage checks. The December 18 verified capture
+matched both monitors and found both healthy with zero incidents or missing
+receipts in its 24-hour window. Earlier capture gaps mean there is no
+verified 14-day score. The reported Aelvon onboarding result was 64 seconds.
+The [public showcase](showcase.md) links the live app and the public status
+page and separates these observations from the release decision.
+
+The `v1.0.0` source release uses the already deployed app. The account time
+zone migration stays outside the release. Hosted signup uses invitations,
+and public source remains under MIT.
+
+## Verification checklist
 
 - [x] Production settings uploaded, DNS propagated and HTTPS verified.
 - [x] CI green for the deployment changes and source/history scans clean.
