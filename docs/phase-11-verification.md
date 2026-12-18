@@ -475,7 +475,10 @@ verified 14-day score. The reported Aelvon onboarding result was 64 seconds.
 The [public showcase](showcase.md) links the live app and the public status
 page and separates these observations from the release decision.
 
-The `v1.0.0` source release uses the already deployed app. The account time
+The `v1.0.0` source release packages the deployed app with the patched
+`semver` 7.8.6 dependency required by the
+[December 15 advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+The account time
 zone migration stays outside the release. Hosted signup uses invitations,
 and public source remains under MIT.
 
