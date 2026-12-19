@@ -309,6 +309,17 @@ code,
 	color: var(--muted);
 	font-size: 13px;
 }
+.invite-access {
+	margin-top: 16px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.invite-access a {
+	display: inline-block;
+	min-height: 44px;
+	padding-block: 12px;
+	overflow-wrap: anywhere;
+}
 .form-error {
 	margin-top: 18px;
 	color: var(--down);

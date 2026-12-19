@@ -480,7 +480,8 @@ The `v1.0.0` source release packages the deployed app with the patched
 [December 15 advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
 The account time
 zone migration stays outside the release. Hosted signup uses invitations,
-and public source remains under MIT.
+and that release remains under MIT. Starting with `v1.0.1`, current source
+uses Apache License 2.0.
 
 ## Verification checklist
 

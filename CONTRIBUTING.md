@@ -1,5 +1,9 @@
 # Contributing
 
+GitHub contributions are open to everyone. A hosted invite is needed only
+to create an account on the hosted dashboard. Contributions are submitted
+under the repository's [Apache License 2.0](LICENSE).
+
 For an ordinary bug, open a GitHub issue with the Monitrail version or commit,
 what you expected, and what happened. Use synthetic examples that someone
 else can try locally. Send security findings through the

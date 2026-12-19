@@ -255,8 +255,12 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
 
     stage = "landing, login and bot keyboard routes";
     await visit(visitor, `${origin}/`);
+    await expect(visitor.getByText("This instance is invite-only.", { exact: true })).toBeVisible();
     await activate(visitor, visitor.getByRole("link", { name: "Sign in", exact: true }));
     await expect(visitor.getByRole("button", { name: "Continue with GitHub", exact: true })).toBeVisible();
+    await expect(visitor.getByText(/You can sign in without a code/)).toBeVisible();
+    await expect(visitor.getByText("Ask this instance’s maintainer for an invitation code.", { exact: true })).toBeVisible();
+    await expect(visitor.getByRole("link", { name: /Request a code at/ })).toHaveCount(0);
     await assertViewport(visitor);
     const inviteField = visitor.getByLabel("Invitation code");
     await expect(inviteField).not.toBeVisible();
@@ -282,6 +286,7 @@ export async function verifyBrowser({ origin, db, reportDirectory, audit }: Opti
     const signedInTab = await ownerContext.newPage();
     await visit(signedInTab, `${origin}/`);
     await expect(signedInTab.getByRole("link", { name: "Open dashboard", exact: true })).toHaveAttribute("href", "/dashboard");
+    await expect(signedInTab.getByText("This instance is invite-only.", { exact: true })).toHaveCount(0);
     await signedInTab.goto(`${origin}/login?next=%2Fsettings`);
     await expect(signedInTab).toHaveURL(`${origin}/settings`);
     await signedInTab.goto(`${origin}/login?next=%2F%2Fexample.invalid`);

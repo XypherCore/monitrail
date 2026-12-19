@@ -161,6 +161,15 @@ first, then the code.
   continues under the approved invite-only configuration. The separate
   account-saved time zone preview is outside this release.
 
+## Apache 2.0 and hosted invites
+
+- The owner selected Apache License 2.0 for new distributions beginning
+  with `v1.0.1`. Published `v1.0.0` and earlier source remain available
+  under their original MIT terms.
+- The hosted landing and login pages explain invitation-only account
+  creation and link to the maintainer’s public alias for requests.
+  Contributing and self-hosting are open to anyone.
+
 ## Remaining owner decisions
 1. Hosting and commercial status must be reconsidered before opening public
    signups (doc 02, "Hosting terms"). The launch choices above cover the

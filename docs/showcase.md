@@ -1,13 +1,13 @@
 # Monitrail
 
-**A XypherCore Project · Open source under the MIT license**
+**A XypherCore Project · Open source under Apache License 2.0**
 
 Monitrail monitors website uptime and response time. It records outages and
 recoveries, delivers alerts, and gives site owners a public status page they
 can share. The Aelvon portfolio uses it to publish its own status history.
 
 [Open Monitrail][live] · [View Aelvon status][status] · [Browse source][source] ·
-[Read the MIT license][license]
+[Read the Apache 2.0 license][license]
 
 ## What it does
 
@@ -46,7 +46,7 @@ so there is no verified 14-day reliability score to quote. [Verification log][lo
 
 **XypherCore**
 
-> Monitrail is an MIT-licensed website monitor by XypherCore. It tracks uptime
+> Monitrail is an Apache 2.0-licensed website monitor by XypherCore. It tracks uptime
 > and response time, alerts on confirmed incidents, and publishes shareable
 > status pages. The live Aelvon status page shows it in use.
 
@@ -60,8 +60,9 @@ so there is no verified 14-day reliability score to quote. [Verification log][lo
 
 [Aelvon portfolio][portfolio] · [Aelvon status][status] · [Monitrail source][source]
 
-The hosted dashboard uses invite-only sign-up. The public status page is open
-to visitors. [Self-hosting guide][self-hosting]
+The hosted dashboard uses invite-only sign-up. Public status pages and
+open-source contributions are open to everyone. [Request a hosted invite][invite] ·
+[Self-hosting guide][self-hosting]
 
 [live]: https://monitrail.duckdns.org/
 [status]: https://monitrail.duckdns.org/status/op-loki
@@ -72,3 +73,4 @@ to visitors. [Self-hosting guide][self-hosting]
 [ci]: https://github.com/XypherCore/monitrail/actions/runs/49537206924
 [log]: phase-11-verification.md
 [self-hosting]: ../README.md#self-hosting
+[invite]: ../README.md

@@ -11,22 +11,21 @@ webhook, and share a public status page with the people who rely on your site.
 
 - **See it running.** Visit the [Aelvon status page](https://monitrail.duckdns.org/status/op-loki)
   for a public example, or read the [project showcase](docs/showcase.md).
-  The [hosted dashboard](https://monitrail.duckdns.org/login) uses GitHub or
-  Google sign-in. New hosted accounts require a private single-use invite.
-- **Run your own instance.** Anyone can use and modify the source under the
-  MIT license. You control your deployment and issue your own invites. Start
-  with [database setup](#database-development), [authentication](#authentication-development)
-  and the [self-hosting notes](#self-hosting).
-- **Explore or contribute.** Browse [GitHub Releases](https://github.com/XypherCore/monitrail/releases)
-  for source archives and release notes. Use the [contributing guide](CONTRIBUTING.md)
-  to propose a change and the [security policy](SECURITY.md) to report a
-  vulnerability privately. The [live trial log](docs/phase-11-verification.md)
-  tracks production verification. See the [release roadmap](docs/release-roadmap.md)
-  for the steps from public beta to stable.
+- **Try the hosted dashboard.** New accounts are **invite-only**.
+  [Email the maintainer][invite-email]
+  to request a private single-use code. Open [Monitrail](https://monitrail.duckdns.org/login),
+  expand **New account? Enter an invitation code**, enter the code, and
+  continue with GitHub or Google. Returning users sign in with their original
+  provider.
+- **Contribute or self-host.** You can browse the source, open an issue,
+  submit a pull request, or run your own instance without a hosted invite.
+  Start with the [contributing guide](CONTRIBUTING.md) or [self-hosting](#self-hosting).
+  Use the [security policy](SECURITY.md) for private vulnerability reports.
 
-The repository contains the web application and its checker. Download a
-release's source archive or clone the repository to get both workspaces.
-Redistributions must retain the copyright and permission notice. [MIT license](LICENSE)
+The [GitHub releases](https://github.com/XypherCore/monitrail/releases) package
+the web app and the checker. Current source and new releases use
+[Apache License 2.0](LICENSE). Retain applicable notices when redistributing.
+See [NOTICE](NOTICE). The published `v1.0.0` and earlier tags retain MIT.
 
 ## Self-hosting
 
@@ -281,3 +280,7 @@ deletion has a separate three-attempt budget.
 
 Set `ABUSE_CONTACT_EMAIL` to an alias address you own before deployment.
 The production `/bot` page requires a valid contact address.
+
+<!-- invite-contact: generated from shared/identity.ts -->
+[invite-email]: mailto:xyphercore.dev@gmail.com?subject=Monitrail%20invite%20request
+<!-- /invite-contact -->

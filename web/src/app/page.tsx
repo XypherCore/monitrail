@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { identity } from "../../../shared/identity";
 import { getCurrentUser } from "../auth/session";
+import { InviteAccess } from "../components/invite-access";
 
 export default async function Home({
 	searchParams,
@@ -34,6 +35,7 @@ export default async function Home({
 					<Link className="button button-primary" href={signedIn ? "/dashboard" : "/login"} prefetch={false}>
 						{signedIn ? "Open dashboard" : "Sign in"} <span aria-hidden="true">→</span>
 					</Link>
+					{!signedIn && process.env.SIGNUP_MODE !== "open" && <InviteAccess />}
 				</div>
 				<section className="preview-card" aria-labelledby="preview-heading">
 					<div className="preview-topline">

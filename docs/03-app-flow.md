@@ -32,6 +32,12 @@ offers Open dashboard. Visiting `/login` with that session goes to the
 validated destination or to the dashboard. A new user expands the
 invitation field. Returning users without a session choose their original
 provider and can leave the field closed.
+
+The hosted landing and login pages display invite-only access and offer a
+mail link to request an invitation. The maintainer sends the single-use code
+privately. Public status pages, the source repository and contributions
+remain open to visitors.
+
 In invite mode a first-time user enters an invite code before the account
 is created. Logout returns to `/`. Unauthenticated access to a user route
 redirects to `/login?next=<path>`; `next` is accepted only if it is a

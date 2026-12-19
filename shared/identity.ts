@@ -1,12 +1,16 @@
 const brandName = "Monitrail";
 const brandOwner = "XypherCore";
+const inviteContactEmail = "xyphercore.dev@gmail.com";
 
 export const identity = Object.freeze({
   brandName,
   brandOwner,
+  hostedOrigin: "https://monitrail.duckdns.org",
   sourceRepository: "https://github.com/XypherCore/monitrail",
   maintainerName: brandName,
   maintainerEmail: "dev@monitrail.invalid",
+  inviteContactEmail,
+  inviteRequestHref: `mailto:${inviteContactEmail}?subject=${encodeURIComponent(`${brandName} invite request`)}`,
   monogram: brandName.charAt(0).toLowerCase(),
   footerText: `A ${brandOwner} Project`,
   poweredByText: `Powered by ${brandName}`,

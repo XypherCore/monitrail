@@ -10,7 +10,8 @@ in docs 01 and 07 on 2026-11-22.
 Use Vercel Hobby for the personal, non-commercial, unmonetized invite-only
 dogfood, Cloudflare Free and a fresh Supabase Free project with its Data
 API disabled. The canonical origin is `https://monitrail.duckdns.org`.
-The source license is MIT. Reconsider hosting terms before public signups.
+Current source uses Apache License 2.0. The original stable release,
+`v1.0.0`, retains MIT. Reconsider hosting terms before public signups.
 
 The Vercel project uses `web` as its root, Node 24 and the pinned root
 lockfile. Keep shared source outside that root included. `web/vercel.json`
@@ -176,7 +177,7 @@ manually. The owner must enable failure notifications. Register production
 provider callbacks, verify both sign-ins and test real alert delivery.
 Verify the hosted runtime's TLS connection, response headers, ownership
 checks and public-cache revocation. Only after deployment checks and
-source/history scans pass, make the MIT repository public.
+source/history scans pass, make the repository public.
 
 ## Verified host-block requests
 
